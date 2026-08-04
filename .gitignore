@@ -1,0 +1,24 @@
+# Environment & API Keys
+.env
+.env.*
+*.key
+*.pem
+config_secrets.json
+
+# Python Virtual Environment
+venv/
+.venv/
+env/
+
+# Cache & Bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime Logs
+logs/*.log
+!logs/.gitkeep
+
+# IDE files
+.vscode/
+.DS_Store

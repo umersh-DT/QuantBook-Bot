@@ -28,14 +28,19 @@ PAPER_TRADING = True    # True = Dry-Run / Testnet, False = Live Orders
 # 3. TIMEFRAME CONFIGURATION (STRICTLY >= 5M)
 # ==========================================
 TIMEFRAMES = {
-    "MACRO": "1d",          # Level 1: Macro Regime (Bull/Bear Flag)
-    "TECHNICAL": "1h",       # Level 2: Support/Resistance & Primary Divergence
-    "ALERT_CHECK": "5m",     # Mid-trade lower TF counter-divergence scan (min 5m)
+    "MACRO": "4h",          # 4H: Macro Regime & Core Fib Retracements
+    "SHIFT": "30m",         # 30M: Early Shift Detection & S&R Clusters
+    "ALERT_CHECK": "5m",     # 5M: Mid-trade counter-divergence scan (min 5m)
 }
 
 # ==========================================
-# 4. LEVEL 2 TECHNICAL SIGNAL ENGINE (S&R & RSI)
+# 4. HYBRID TREND & FIBONACCI CONFIG
 # ==========================================
+TREND_CONFIG = {
+    "EMA_PERIOD": 99,       # EMA 99 for 4H macro and 30M shift checks
+    "FIB_RETRACEMENT_LEVELS": [0.382, 0.50, 0.618], # Golden pocket bounds
+}
+
 # Support & Resistance Clustering
 SR_CONFIG = {
     "DISTANCE_PEAKS": 5,      # Min candle separation between peaks

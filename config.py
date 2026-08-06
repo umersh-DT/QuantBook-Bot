@@ -20,7 +20,7 @@ LOGS_DIR.mkdir(exist_ok=True)
 # ==========================================
 # 2. EXCHANGE & PAIR SETTINGS
 # ==========================================
-EXCHANGE_ID = "bybit"  # Default exchange (compatible with ccxt.pro L2 WS)
+EXCHANGE_ID = "binance"  # Default exchange (compatible with ccxt.pro L2 WS)
 SYMBOL = "BTC/USDT"    # Default trading symbol
 PAPER_TRADING = True    # True = Dry-Run / Testnet, False = Live Orders
 

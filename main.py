@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 import ccxt.pro as ccxtpro
 
-# Load environment variables
+# Load environment variables from .env
 load_dotenv()
 
 # Add project root to sys.path
@@ -42,7 +42,7 @@ async def fetch_candle_snapshot(exchange, symbol: str, timeframe: str, limit: in
 async def start_live_stream():
     """Main asynchronous WebSocket execution loop."""
     print("==================================================")
-    print("       🚀 QUANTBOOK-BOT WEBSOCKET ENGINE         ")
+    print("        🚀 QUANTBOOK-BOT WEBSOCKET ENGINE         ")
     print("==================================================")
     print(f" • Exchange:       {EXCHANGE_ID.upper()}")
     print(f" • Symbol:         {SYMBOL}")
@@ -50,11 +50,28 @@ async def start_live_stream():
     print(f" • Timeframes:     Macro={TIMEFRAMES['MACRO']} | Shift={TIMEFRAMES['SHIFT']} | Alert={TIMEFRAMES['ALERT_CHECK']}")
     print("==================================================\n")
 
-    # Initialize CCXT.pro Binance Connection
+    # Fetch Credentials from Environment
+    api_key = os.getenv("BINANCE_API_KEY")
+    api_secret = os.getenv("BINANCE_API_SECRET")
+
+    if not api_key or not api_secret:
+        print("⚠️ Warning: Binance API Credentials missing! Ensure BINANCE_API_KEY and BINANCE_API_SECRET are set.")
+
+    # Initialize CCXT.pro Binance Connection with Regional Base URLs
     exchange_class = getattr(ccxtpro, EXCHANGE_ID)
     exchange = exchange_class({
+        "apiKey": api_key,
+        "secret": api_secret,
         "enableRateLimit": True,
         "options": {"defaultType": "future"},  # Target Binance Linear USDT-M Futures
+        "urls": {
+            "api": {
+                "public": "https://api1.binance.com/api/v3",
+                "private": "https://api1.binance.com/api/v3",
+                "fapiPublic": "https://fapi.binance.com/fapi/v1",
+                "fapiPrivate": "https://fapi.binance.com/fapi/v1",
+            }
+        }
     })
 
     manager = ExecutionManager(exchange_id=EXCHANGE_ID, symbol=SYMBOL)
@@ -75,7 +92,7 @@ async def start_live_stream():
 
     try:
         while True:
-            # 1. Stream Live L2 Order Book depth via WebSocket (Binance depth limit=20)
+            # 1. Stream Live L2 Order Book depth via WebSocket
             orderbook = await exchange.watch_order_book(SYMBOL, limit=20)
             
             # 2. Update recent candles via WebSocket stream
@@ -83,7 +100,7 @@ async def start_live_stream():
                 ohlcv_30m_raw = await exchange.watch_ohlcv(SYMBOL, timeframe=TIMEFRAMES["SHIFT"], limit=30)
                 df_30m = ohlcv_to_dataframe(ohlcv_30m_raw)
             except Exception:
-                pass  # Fallback to current DataFrame state if loop pulse is fast
+                pass
 
             try:
                 ohlcv_5m_raw = await exchange.watch_ohlcv(SYMBOL, timeframe=TIMEFRAMES["ALERT_CHECK"], limit=30)

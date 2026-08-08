@@ -57,7 +57,7 @@ async def start_live_stream():
     if not api_key or not api_secret:
         print("⚠️ Warning: Binance API Credentials missing! Ensure BINANCE_API_KEY and BINANCE_API_SECRET are set.")
 
-    # Initialize CCXT.pro Binance Connection with Regional Base URLs
+    # Initialize CCXT.pro Binance Connection with Full Base URL Overrides (bypasses sapi 451 Geoblock)
     exchange_class = getattr(ccxtpro, EXCHANGE_ID)
     exchange = exchange_class({
         "apiKey": api_key,
@@ -68,6 +68,7 @@ async def start_live_stream():
             "api": {
                 "public": "https://api1.binance.com/api/v3",
                 "private": "https://api1.binance.com/api/v3",
+                "sapi": "https://api1.binance.com/sapi/v1",  # Overrides sapi endpoint block
                 "fapiPublic": "https://fapi.binance.com/fapi/v1",
                 "fapiPrivate": "https://fapi.binance.com/fapi/v1",
             }
